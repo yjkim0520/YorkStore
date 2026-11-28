@@ -11,7 +11,11 @@ import backend.repository.PORepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.List;
 import java.util.Map;
 
@@ -76,8 +80,45 @@ public class AdminController {
     }
 
     @GetMapping("/orders")
-    public List<PO> getAllOrders() {
-        return poRepository.findAll();
+    public List<PO> getAllOrders(
+            @RequestParam(required = false) Integer customerId,
+            @RequestParam(required = false) String itemId,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+
+        List<PO> orders = poRepository.findAll();
+
+        if (customerId != null) {
+            orders = orders.stream()
+                    .filter(po -> customerId.equals(po.getCustomerID()))
+                    .toList();
+        }
+
+        if (itemId != null && !itemId.isBlank()) {
+            Set<Integer> matchingPoIds = poItemRepository.findAll().stream()
+                    .filter(pi -> itemId.equalsIgnoreCase(pi.getItemID()))
+                    .map(POItem::getPoID)
+                    .collect(Collectors.toSet());
+            orders = orders.stream()
+                    .filter(po -> matchingPoIds.contains(po.getId()))
+                    .toList();
+        }
+
+        if (startDate != null && !startDate.isBlank()) {
+            LocalDateTime start = LocalDate.parse(startDate).atStartOfDay();
+            orders = orders.stream()
+                    .filter(po -> po.getDateOfPurchase() != null && !po.getDateOfPurchase().isBefore(start))
+                    .toList();
+        }
+
+        if (endDate != null && !endDate.isBlank()) {
+            LocalDateTime end = LocalDate.parse(endDate).atTime(LocalTime.MAX);
+            orders = orders.stream()
+                    .filter(po -> po.getDateOfPurchase() != null && !po.getDateOfPurchase().isAfter(end))
+                    .toList();
+        }
+
+        return orders;
     }
 
     @GetMapping("/orders/{poId}/items")
