@@ -1,0 +1,99 @@
+package backend.controller;
+
+import backend.model.Customer;
+import backend.model.Item;
+import backend.model.PO;
+import backend.model.POItem;
+import backend.repository.CustomerRepository;
+import backend.repository.ItemRepository;
+import backend.repository.POItemRepository;
+import backend.repository.PORepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/admin")
+@CrossOrigin(origins = "*")
+public class AdminController {
+
+    private final ItemRepository itemRepository;
+    private final CustomerRepository customerRepository;
+    private final PORepository poRepository;
+    private final POItemRepository poItemRepository;
+
+    public AdminController(ItemRepository itemRepository,
+                           CustomerRepository customerRepository,
+                           PORepository poRepository,
+                           POItemRepository poItemRepository) {
+        this.itemRepository = itemRepository;
+        this.customerRepository = customerRepository;
+        this.poRepository = poRepository;
+        this.poItemRepository = poItemRepository;
+    }
+
+    @PostMapping("/items")
+    public ResponseEntity<?> addItem(@RequestBody Item item) {
+        if (item.getItemID() == null || item.getItemID().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "itemID is required"));
+        }
+        if (itemRepository.existsById(item.getItemID())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "Item ID already exists"));
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(itemRepository.save(item));
+    }
+
+    @PutMapping("/items/{id}")
+    public ResponseEntity<Item> updateItem(@PathVariable String id, @RequestBody Item updated) {
+        return itemRepository.findById(id).map(existing -> {
+            if (updated.getName() != null) existing.setName(updated.getName());
+            if (updated.getDescription() != null) existing.setDescription(updated.getDescription());
+            if (updated.getCategory() != null) existing.setCategory(updated.getCategory());
+            if (updated.getBrand() != null) existing.setBrand(updated.getBrand());
+            if (updated.getQuantity() != null) existing.setQuantity(updated.getQuantity());
+            if (updated.getPrice() != null) existing.setPrice(updated.getPrice());
+            if (updated.getImageUrl() != null) existing.setImageUrl(updated.getImageUrl());
+            return ResponseEntity.ok(itemRepository.save(existing));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/items/{id}")
+    public ResponseEntity<?> deleteItem(@PathVariable String id) {
+        if (!itemRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        itemRepository.deleteById(id);
+        return ResponseEntity.ok(Map.of("message", "Item deleted", "itemID", id));
+    }
+
+    @GetMapping("/customers")
+    public List<Customer> getAllCustomers() {
+        return customerRepository.findAll();
+    }
+
+    @GetMapping("/orders")
+    public List<PO> getAllOrders() {
+        return poRepository.findAll();
+    }
+
+    @GetMapping("/orders/{poId}/items")
+    public List<POItem> getOrderItems(@PathVariable Integer poId) {
+        return poItemRepository.findByPoID(poId);
+    }
+
+    @PutMapping("/orders/{poId}/status")
+    public ResponseEntity<?> updateOrderStatus(@PathVariable Integer poId, @RequestBody Map<String, String> body) {
+        String newStatus = body.get("status");
+        if (newStatus == null || newStatus.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "status is required"));
+        }
+        return poRepository.findById(poId).map(po -> {
+            po.setStatus(newStatus);
+            return ResponseEntity.ok(poRepository.save(po));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+}
