@@ -83,3 +83,23 @@ INSERT INTO Item (itemID, name, description, category, brand, quantity, price, i
 ('c001', 'iPad Air', 'A portable tablet device for personal use.', 'Electronics', 'Apple', 50, 500.00, 'https://placehold.co/300x300?text=iPad+Air'),
 ('d001', 'XPS 13 Laptop', 'A lightweight laptop for work and study.', 'Electronics', 'Dell', 30, 1500.00, 'https://placehold.co/300x300?text=Dell+Laptop'),
 ('a001', 'Classic Hoodie', 'Comfortable cotton hoodie.', 'Apparel', 'Nike', 80, 65.00, 'https://placehold.co/300x300?text=Hoodie');
+
+
+CREATE TABLE IF NOT EXISTS CartItem (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customerID INT NOT NULL,
+    itemID VARCHAR(20) NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    UNIQUE KEY unique_cart_item (customerID, itemID),
+    FOREIGN KEY (customerID) REFERENCES Customer(id) ON DELETE CASCADE,
+    FOREIGN KEY (itemID) REFERENCES Item(itemID) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS WishlistItem (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customerID INT NOT NULL,
+    itemID VARCHAR(20) NOT NULL,
+    UNIQUE KEY unique_wishlist_item (customerID, itemID),
+    FOREIGN KEY (customerID) REFERENCES Customer(id) ON DELETE CASCADE,
+    FOREIGN KEY (itemID) REFERENCES Item(itemID) ON DELETE CASCADE
+);
