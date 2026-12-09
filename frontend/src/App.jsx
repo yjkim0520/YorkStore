@@ -2,6 +2,7 @@ import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import AdminPage from './pages/admin/AdminPage.jsx';
+import StorePage from './pages/StorePage.jsx';
 
 export default function App() {
   const { user, logout } = useAuth();
@@ -15,9 +16,10 @@ export default function App() {
       </header>
       <main>
         <Routes>
+          <Route path="/" element={<StorePage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/admin" element={<AdminPage />} />
-          <Route path="*" element={<Navigate to="/account" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
     </>
