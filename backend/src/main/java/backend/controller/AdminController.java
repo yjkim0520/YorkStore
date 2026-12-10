@@ -48,6 +48,8 @@ public class AdminController {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("error", "Item ID already exists"));
         }
+        item.setCategory(normalizeText(item.getCategory()));
+        item.setBrand(normalizeText(item.getBrand()));
         return ResponseEntity.status(HttpStatus.CREATED).body(itemRepository.save(item));
     }
 
@@ -56,8 +58,8 @@ public class AdminController {
         return itemRepository.findById(id).map(existing -> {
             if (updated.getName() != null) existing.setName(updated.getName());
             if (updated.getDescription() != null) existing.setDescription(updated.getDescription());
-            if (updated.getCategory() != null) existing.setCategory(updated.getCategory());
-            if (updated.getBrand() != null) existing.setBrand(updated.getBrand());
+            if (updated.getCategory() != null) existing.setCategory(normalizeText(updated.getCategory()));
+            if (updated.getBrand() != null) existing.setBrand(normalizeText(updated.getBrand()));
             if (updated.getQuantity() != null) existing.setQuantity(updated.getQuantity());
             if (updated.getPrice() != null) existing.setPrice(updated.getPrice());
             if (updated.getImageUrl() != null) existing.setImageUrl(updated.getImageUrl());
@@ -137,4 +139,10 @@ public class AdminController {
             return ResponseEntity.ok(poRepository.save(po));
         }).orElse(ResponseEntity.notFound().build());
     }
+    private String normalizeText(String value) {
+    if (value == null) return null;
+    String trimmed = value.trim();
+    if (trimmed.isEmpty()) return trimmed;
+    return trimmed.substring(0, 1).toUpperCase() + trimmed.substring(1).toLowerCase();
+}
 }
