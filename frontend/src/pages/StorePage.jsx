@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 const featuredProductNames = ['Classic Hoodie', 'Little Prince'];
 
 function App() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const [search, setSearch] = useState('');
@@ -352,6 +352,22 @@ function App() {
             items: [...cart]
         });
 
+        //Refresh inventory counter after a purchase so stock updates without having to refresh site
+        const updatedItems = await api('/api/items');
+
+        const updatedProducts = updatedItems.map((item) => ({
+          id: item.itemID,
+          name: item.name,
+          brand: item.brand,
+          category: item.category,
+          price: Number(item.price),
+          stock: item.quantity,
+          description: item.description,
+          image: item.imageUrl
+        }));
+
+        setProducts(updatedProducts);
+
         setCart([]);
         setOrderMessage('');
     } catch (err) {
@@ -393,6 +409,7 @@ function App() {
         </nav>
 
         <div className="nav-actions">
+
           <input
             type="text"
             placeholder="Search products..."
@@ -404,15 +421,10 @@ function App() {
             }}
           />
 
-          <button className="account-button"
-            onClick={() => navigate('/account')}
-          >
-            {user ? 'My Account' : 'Account'}
-          </button>
-
           <button
             className="cart-button"
             onClick={() => {
+              setShowWishlist(false);
               setShowCart(true);
               setSelectedProduct(null);
               window.scrollTo(0, 0);
@@ -420,18 +432,32 @@ function App() {
           >
             Cart ({cartItemCount})
           </button>
+
           <button
             className="cart-button"
             onClick={() => {
-                setShowWishlist(true);
-                setShowCart(false);
-                setSelectedProduct(null);
-                setShowCheckout(false);
-                window.scrollTo(0, 0);
+              setShowWishlist(true);
+              setShowCart(false);
+              setSelectedProduct(null);
+              setShowCheckout(false);
+              window.scrollTo(0, 0);
             }}
-        >
+          >
             ♥ Wishlist ({wishlist.length})
-        </button>
+          </button>
+
+          <button
+            className="account-button"
+            onClick={() => navigate('/account')}
+          >
+            Account
+          </button>
+
+          {user && (
+            <button className="secondary" onClick={logout}>
+              Sign Out
+            </button>
+          )}
         </div>
       </header>
 
@@ -907,9 +933,7 @@ function App() {
               <p className="details-stock">
                 {selectedProduct.stock === 0
                   ? 'Out of stock'
-                  : selectedProduct.stock <= 10
-                    ? `Only ${selectedProduct.stock} left in stock!`
-                    : 'In Stock'}
+                  : `In Stock: ${selectedProduct.stock} remaining`}
               </p>
 
               <div className="quantity-selector">
