@@ -40,20 +40,19 @@ button {
 /* Navigation */
 
 .navbar {
-  height: 82px;
-  padding: 12px 7%;
+  height: 70px;
+  padding: 8px 5%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   background: var(--red);
   color: white;
-  gap: 30px;
+  gap: 24px;
 }
 
 .logo {
-  font-size: 27px;
-  font-weight: 800;
-  letter-spacing: -1.2px;
+  font-size: 24px;
+  font-weight: 700;
   color: white;
   white-space: nowrap;
 }
@@ -781,6 +780,21 @@ button {
   border: 1px solid var(--red);
 }
 
+.nav-actions button.secondary {
+  background: var(--red);
+  color: white;
+  border: 1px solid white;
+  padding: 12px 17px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nav-actions button.secondary:hover {
+  background: white;
+  color: var(--red);
+}
+
 .sorting-controls {
   display: flex;
   align-items: flex-end;
@@ -883,4 +897,75 @@ button {
 
 .confirmation-page .checkout-button {
   margin-top: 24px;
+}
+
+/*Full width of store page*/
+main:has(.store) {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar {
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+/*Store navigation layout edits*/
+
+.navbar {
+  gap: 16px;
+  padding-left: 2%;
+  padding-right: 2%;
+}
+
+.nav-links {
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+/*Stop search bar from stretching*/
+.navbar > input {
+  width: 260px;
+  flex: 0 1 260px;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+/*Shopping buttons on the right*/
+.nav-actions {
+  margin-left: auto;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.nav-actions button {
+  white-space: nowrap;
+  min-height: 42px;
+  box-sizing: border-box;
+}
+
+.nav-actions .cart-button {
+  padding: 8px 13px;
+}
+
+.nav-actions .account-button {
+  padding: 8px 13px;
+}
+
+.nav-actions button.secondary {
+  padding: 8px 14px;
+}
+
+/*Hovering YorkStore doesn't underline*/
+.top h1 a,
+.top h1 a:visited,
+.top h1 a:hover,
+.top h1 a:active {
+  text-decoration: none !important;
+  color: inherit;
 }
