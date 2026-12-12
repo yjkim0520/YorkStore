@@ -53,7 +53,8 @@ public class OrderController {
         }
 
         BigDecimal totalAmount = BigDecimal.ZERO;
-        List<Item> itemsToUpdate = new ArrayList<>();
+        List<Item> matchedItems = new ArrayList<>();
+        List<Integer> quantitiesToDeduct = new ArrayList<>();
         List<POItem> poItemsToSave = new ArrayList<>();
 
         for (OrderItemRequest reqItem : request.getItems()) {
@@ -76,8 +77,8 @@ public class OrderController {
             BigDecimal unitPrice = BigDecimal.valueOf(dbItem.getPrice().doubleValue());
             totalAmount = totalAmount.add(unitPrice.multiply(BigDecimal.valueOf(reqItem.getQuantity())));
 
-            dbItem.setQuantity(dbItem.getQuantity() - reqItem.getQuantity());
-            itemsToUpdate.add(dbItem);
+            matchedItems.add(dbItem);
+            quantitiesToDeduct.add(reqItem.getQuantity());
 
             POItem poItem = new POItem();
             poItem.setItemID(dbItem.getItemID());
@@ -92,6 +93,11 @@ public class OrderController {
                     .body(Map.of("error", "Credit Card Authorization Failed."));
         }
 
+        for (int i = 0; i < matchedItems.size(); i++) {
+            Item dbItem = matchedItems.get(i);
+            dbItem.setQuantity(dbItem.getQuantity() - quantitiesToDeduct.get(i));
+        }
+
         PO po = new PO();
         po.setCustomerID(request.getCustomerID());
         po.setDateOfPurchase(LocalDateTime.now());
@@ -104,7 +110,7 @@ public class OrderController {
             poItem.setPoID(savedPo.getId());
         }
         List<POItem> savedItems = poItemRepository.saveAll(poItemsToSave);
-        itemRepository.saveAll(itemsToUpdate);
+        itemRepository.saveAll(matchedItems);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "message", "Order placed successfully",

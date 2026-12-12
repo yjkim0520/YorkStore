@@ -389,7 +389,11 @@ function App() {
 
   function goToShop() {
     setShowCart(false);
+    setShowCheckout(false);
+    setShowWishlist(false);
     setSelectedProduct(null);
+    setOrderConfirmation(null);
+    setOrderMessage('');
     window.scrollTo(0, 0);
   }
 
@@ -646,7 +650,19 @@ function App() {
                     <h3>Subtotal: ${cartSubtotal.toFixed(2)}</h3>
 
                     {orderMessage && (
-                        <p>{orderMessage}</p>
+                        <p
+                            style={{
+                                color: '#b91c1c',
+                                backgroundColor: '#fef2f2',
+                                border: '1px solid #fecaca',
+                                borderRadius: '8px',
+                                padding: '12px 16px',
+                                fontWeight: 600,
+                                margin: '12px 0'
+                            }}
+                        >
+                            {orderMessage}
+                        </p>
                     )}
 
                     <button
