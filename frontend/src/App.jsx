@@ -8,9 +8,10 @@ export default function App() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const isAccountPage = location.pathname === '/account';
+  const isAdminPage = location.pathname === '/admin';
   return (
     <>
-      {isAccountPage && (
+      {(isAccountPage || isAdminPage) && (
         <header className="top">
           <h1>
             <Link to="/">YorkStore</Link>
