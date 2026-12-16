@@ -60,7 +60,7 @@ export default function SalesHistory({ items, customers, initialCustomer, show }
           </select></div>
         <div><label>From</label><input type="date" value={filters.startDate} onChange={set('startDate')} /></div>
         <div><label>To</label><input type="date" value={filters.endDate} onChange={set('endDate')} /></div>
-        <div className="row-actions"><button onClick={() => load()}>Filter</button><button className="secondary" onClick={clear}>Clear</button></div>
+        <div className="row-actions"><button onClick={() => load(filters)}>Filter</button><button className="secondary" onClick={clear}>Clear</button></div>
       </div>
       <p className="muted">{orders.length} order(s), {money(total)} total</p>
       <div className="table-wrap">
@@ -101,3 +101,4 @@ function OrderRows({ o, lines, custName, itemName, onToggle, onStatus }) {
     </>
   );
 }
+
