@@ -47,7 +47,7 @@ All custom Docker images are publicly available on Docker Hub:
 
 ---
 
-## 3. Running the Project on Localhost\
+## 3. Running the Project on Localhost
 
 ### Prerequisites
 - **Java:** JDK 21+
@@ -78,7 +78,7 @@ All custom Docker images are publicly available on Docker Hub:
    *(On Windows, run `mvnw.cmd spring-boot:run`.)*
    The backend will run at **http://localhost:8080**.
 
-### Step 3 — Frontend Setup (React + Vite)
+### Step 3 — Frontend Setup (React)
 1. Open a new terminal and navigate to the frontend directory:
    ```bash
    cd YorkStore/frontend
