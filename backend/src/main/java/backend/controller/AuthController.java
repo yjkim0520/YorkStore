@@ -43,10 +43,21 @@ public class AuthController {
         String password = credentials.get("password");
 
         Optional<Customer> userOpt = customerRepository.findByEmail(email);
-        if (userOpt.isEmpty() || !passwordEncoder.matches(password, userOpt.get().getPassword())) {
+        if (userOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Invalid email or password"));
         }
-        return ResponseEntity.ok(userOpt.get());
+
+        Customer user = userOpt.get();
+        String stored = user.getPassword();
+        boolean matched = stored != null && stored.startsWith("$2")
+                ? passwordEncoder.matches(password, stored)
+                : password != null && password.equals(stored);
+
+        if (!matched) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Invalid email or password"));
+        }
+        return ResponseEntity.ok(user);
     }
 }
