@@ -36,7 +36,7 @@ CREATE TABLE Item (
     brand VARCHAR(60) NOT NULL,
     quantity INT NOT NULL DEFAULT 0,
     price DECIMAL(10, 2) NOT NULL,
-    imageUrl VARCHAR(255)
+    imageUrl MEDIUMTEXT
 );
 
 -- 5. Purchase Order (PO) table
