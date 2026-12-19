@@ -5,7 +5,6 @@ import { imageToUrl, usesDataUrls } from '../../lib/imageUpload';
 
 const LOW_STOCK = 10;
 const EMPTY = { itemID: '', name: '', category: '', brand: '', price: '', quantity: '', description: '' };
-const WIDEN_HINT = ' (If the error mentions "data too long", widen the Item.imageUrl column – see the README.)';
 
 export default function Inventory({ items, setItems, show }) {
   const [f, setF] = useState(EMPTY);
@@ -13,7 +12,6 @@ export default function Inventory({ items, setItems, show }) {
   const [preview, setPreview] = useState('');
   const fileRef = useRef();
   const set = k => e => setF({ ...f, [k]: e.target.value });
-  const hint = usesDataUrls ? WIDEN_HINT : '';
 
   const pickFile = e => {
     const chosen = e.target.files[0] || null;
@@ -35,7 +33,7 @@ export default function Inventory({ items, setItems, show }) {
       setF(EMPTY); setFile(null); setPreview('');
       if (fileRef.current) fileRef.current.value = '';
       show(`Added ${created.name}.`);
-    } catch (err) { show(err.message + (file ? hint : ''), 'err'); }
+    } catch (err) { show(err.message, 'err'); }
   };
 
   return (
@@ -65,7 +63,7 @@ export default function Inventory({ items, setItems, show }) {
           <table>
             <thead><tr><th></th><th>ID</th><th>Name</th><th>Category / brand</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
             <tbody>
-              {items.map(it => <ItemRow key={it.itemID} item={it} hint={hint}
+              {items.map(it => <ItemRow key={it.itemID} item={it} 
                 onSaved={saved => setItems(list => list.map(x => (x.itemID === saved.itemID ? saved : x)))} show={show} />)}
             </tbody>
           </table>
@@ -75,7 +73,7 @@ export default function Inventory({ items, setItems, show }) {
   );
 }
 
-function ItemRow({ item, onSaved, show, hint }) {
+function ItemRow({ item, onSaved, show }) {
   const [qty, setQty] = useState(String(item.quantity));
   const [price, setPrice] = useState(String(item.price));
   const fileRef = useRef();
@@ -96,7 +94,7 @@ function ItemRow({ item, onSaved, show, hint }) {
       const imageUrl = await imageToUrl(file);
       onSaved(await api(url, { method: 'PUT', body: { imageUrl } }));
       show(`Image for ${item.name} changed.`);
-    } catch (err) { show(err.message + hint, 'err'); }
+    } catch (err) { show(err.message, 'err'); }
   };
 
   return (
